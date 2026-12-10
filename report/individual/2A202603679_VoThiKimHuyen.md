@@ -102,4 +102,28 @@ AI đã dùng (công cụ, cho phần nào), tài liệu đã đọc, người �
 
 ## 6. Bonus (nếu làm)
 
-Không làm phần bonus trong đợt nộp này.
+Đã hoàn thành cả **2 bài nâng cao** trong thư mục `advanced/` (không sửa `workflow.py`, không ảnh hưởng `outputs/` hay `submission.zip`):
+
+### 6.1 Bonus 1 · MCP Apps (`advanced/mcp_apps/`)
+
+- **Thư mục & README:** `advanced/mcp_apps/server.py`, `advanced/mcp_apps/test_mcp_apps.py`, `advanced/mcp_apps/README.md`.
+- **Kiến trúc:** MCP server `case-review` dùng `mcp.server.apps.Apps`, chỉ đọc `outputs/` và `traces/trace.jsonl`, phục vụ UI HTML tự chứa tại `ui://case-review/review.html` (MIME `text/html;profile=mcp-app`, thuần `textContent`, kiểm `event.source === window.parent`, hỗ trợ đầy đủ giao thức `ui/initialize` → `ui/notifications/initialized` → `tool-input`/`tool-result` → `tools/call` → `size-changed`).
+  - `review_case(case_id)`: gắn `_meta.ui.resourceUri`, trả cả `content` text và `structuredContent`, phát hiện `evidence_ref` không có `tool_result_consumed` tương ứng, chặn path traversal (`../secrets`) bằng `CASE_ID_PATTERN`.
+  - `flag_case(case_id, reason_code)`: gắn `_meta.ui.visibility = ["app"]`, idempotent, ghi vào `review/flags.jsonl`.
+  - `list_cases()` và `list_flagged()` cho model.
+- **Cách chạy & test:**
+  - Chạy server: `.\.venv\Scripts\python.exe advanced\mcp_apps\server.py`
+  - Chạy test in-process (`mcp.Client`): `.\.venv\Scripts\pytest.exe -q advanced\mcp_apps\test_mcp_apps.py` → **1 passed**.
+
+### 6.2 Bonus 2 · AG-UI (`advanced/ag_ui/`)
+
+- **Thư mục & README:** `advanced/ag_ui/app.py`, `advanced/ag_ui/test_ag_ui.py`, `advanced/ag_ui/README.md`.
+- **Kiến trúc:** Web app 2 khung (Starlette + `ag-ui-protocol` + SSE) bọc `solve_case` bằng `ObservingGateway` và `ObservingTrace`, ghi trace demo riêng ra `traces/agui-trace.jsonl`:
+  - **Khung 1 (Timeline điều tra):** stream `RUN_STARTED`, `STATE_SNAPSHOT`, `TOOL_CALL_START/ARGS/END/RESULT` (chỉ mang tóm tắt `{evidence_ref, domain, found}`), `STEP_STARTED/FINISHED`, `STATE_DELTA` (JSON Patch), `TEXT_MESSAGE_*`, `RUN_FINISHED` (hoặc `RUN_ERROR` khi solver ném lỗi).
+  - **Khung 2 (Chat):** hỏi tiếp trong cùng `threadId` (`hoàn bao nhiêu?`, `ai chịu trách nhiệm?`, `bằng chứng nào?`, `xung đột dữ liệu`), trả lời hoàn toàn từ `output` đã chốt.
+- **Cách chạy & test:**
+  - Chạy web app tại `http://127.0.0.1:8002`: `.\.venv\Scripts\python.exe advanced\ag_ui\app.py` (kèm `day24 mock-server --fault-rate 0.05` ở terminal riêng để quan sát retry theo thời gian thực).
+  - Chạy test thứ tự sự kiện, JSON Patch, chat và `RUN_ERROR`: `.\.venv\Scripts\pytest.exe -q advanced\ag_ui\test_ag_ui.py` → **2 passed**.
+- **Ảnh chụp màn hình demo AG-UI (`L3A_MOCK_021` — Timeline SSE + Chat hỏi đáp):**
+
+![AG-UI Demo Timeline và Chat](ag_ui_demo.jpg)
