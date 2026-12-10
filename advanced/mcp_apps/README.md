@@ -8,6 +8,9 @@ MCP server đọc `outputs/` và `traces/` để người vận hành duyệt k�
 # Chạy MCP Apps server (Streamable HTTP)
 .\.venv\Scripts\python.exe advanced\mcp_apps\server.py
 
+# Chạy local MCP Apps Host demo tại http://127.0.0.1:8003 (iframe + JSON-RPC postMessage)
+.\.venv\Scripts\python.exe advanced\mcp_apps\host_demo.py
+
 # Chạy test in-process bằng MCP Client
 .\.venv\Scripts\pytest.exe -q advanced\mcp_apps\test_mcp_apps.py
 ```

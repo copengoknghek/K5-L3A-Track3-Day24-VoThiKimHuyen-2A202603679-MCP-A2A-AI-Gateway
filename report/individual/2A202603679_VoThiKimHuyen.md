@@ -113,7 +113,13 @@ AI đã dùng (công cụ, cho phần nào), tài liệu đã đọc, người �
   - `list_cases()` và `list_flagged()` cho model.
 - **Cách chạy & test:**
   - Chạy server: `.\.venv\Scripts\python.exe advanced\mcp_apps\server.py`
+  - Chạy local MCP Apps Host demo tại `http://127.0.0.1:8003`: `.\.venv\Scripts\python.exe advanced\mcp_apps\host_demo.py`
   - Chạy test in-process (`mcp.Client`): `.\.venv\Scripts\pytest.exe -q advanced\mcp_apps\test_mcp_apps.py` → **1 passed**.
+- **Ảnh chụp màn hình demo MCP Apps (`L3A_MOCK_021` — duyệt evidence linkage, trace timeline & `flag_case` qua JSON-RPC `postMessage`):**
+
+![MCP Apps Demo - Evidence Linkage](mcp_apps_demo_1.png)
+
+![MCP Apps Demo - Trace Timeline và Flag Case](mcp_apps_demo_2.jpg)
 
 ### 6.2 Bonus 2 · AG-UI (`advanced/ag_ui/`)
 
